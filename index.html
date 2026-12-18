@@ -290,20 +290,25 @@ section { padding: 90px 20px; }
 }
 
 .map-link,
-.phone-link {
+.phone-link,
+.calendar-link {
   display: inline-block;
   margin: 25px 7px 0;
   padding: 14px 25px;
   border: 1px solid var(--gold);
   color: var(--gold-light);
+  background: transparent;
   text-decoration: none;
   font-size: 10px;
   letter-spacing: 2px;
   transition: .3s;
+  font-family: inherit;
+  cursor: pointer;
 }
 
 .map-link:hover,
-.phone-link:hover {
+.phone-link:hover,
+.calendar-link:hover {
   background: var(--gold);
   color: #15110a;
 }
@@ -499,6 +504,10 @@ section { padding: 90px 20px; }
         <a class="phone-link" href="tel:03219410098">
           CALL: 03219410098
         </a>
+
+        <button class="calendar-link" id="addToCalendar" type="button">
+          ADD TO CALENDAR ↓
+        </button>
       </div>
 
     </div>
@@ -544,6 +553,51 @@ window.addEventListener('load', () => {
 });
 
 const eventDate = new Date('2027-01-03T18:00:00+05:00').getTime();
+
+function escapeCalendarText(value) {
+  return value
+    .replace(/\\/g, '\\\\')
+    .replace(/\n/g, '\\n')
+    .replace(/,/g, '\\,')
+    .replace(/;/g, '\\;');
+}
+
+document.getElementById('addToCalendar').addEventListener('click', () => {
+  const timestamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const location = 'Hiran Minar Farm House, Open Marriage Lawn';
+  const description = 'Walima: Reception 6 PM; Entry 7:30 PM; Dinner 9 PM.';
+  const calendarEvent = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Hamid Khalil//Wedding Celebration//EN',
+    'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    'UID:hamid-khalil-walima-20270103@calendar.local',
+    'DTSTAMP:' + timestamp,
+    'DTSTART:20270103T130000Z',
+    'DTEND:20270103T170000Z',
+    'SUMMARY:' + escapeCalendarText('Hamid Khalil Wedding Celebration'),
+    'DESCRIPTION:' + escapeCalendarText(description),
+    'LOCATION:' + escapeCalendarText(location),
+    'URL:https://maps.app.goo.gl/Ne4cFk2BrkMV9sjYA?g_st=iw',
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    'TRIGGER:-PT1H',
+    'DESCRIPTION:' + escapeCalendarText('Hamid Khalil Wedding Celebration starts in 1 hour'),
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+  const calendarFile = new Blob([calendarEvent], { type: 'text/calendar;charset=utf-8' });
+  const downloadUrl = URL.createObjectURL(calendarFile);
+  const downloadLink = document.createElement('a');
+  downloadLink.href = downloadUrl;
+  downloadLink.download = 'hamid-khalil-wedding-celebration.ics';
+  document.body.appendChild(downloadLink);
+  downloadLink.click();
+  downloadLink.remove();
+  setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+});
 
 function updateCountdown() {
   const now = Date.now();
